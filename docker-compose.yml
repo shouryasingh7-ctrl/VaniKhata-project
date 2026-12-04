@@ -1,0 +1,16 @@
+services:
+  vanikhata:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////data/vanikhata.db
+      CORS_ORIGINS: http://localhost:8000
+    volumes:
+      - vanikhata-data:/data
+    restart: unless-stopped
+
+volumes:
+  vanikhata-data:
