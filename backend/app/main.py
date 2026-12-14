@@ -1,10 +1,11 @@
+import logging
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_db, SessionLocal
@@ -22,8 +23,9 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="VaniKhata API", version="1.0.0", lifespan=lifespan)
-origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if origin.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+origins = [origin.strip().rstrip("/") for origin in os.getenv("CORS_ORIGINS", "*").split(",") if origin.strip()] or ["*"]
+# Auth uses Bearer tokens (no cookies), so credentials are not needed and "*" is safe as a default.
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials="*" not in origins, allow_methods=["*"], allow_headers=["*"])
 
 
 class Connections:
@@ -57,13 +59,17 @@ def initialize():
     try:
         from .seed import seed_demo
         seed_demo(db)
+    except Exception:
+        # A seeding failure (e.g. two workers racing) must not take the whole API down.
+        db.rollback()
+        logging.getLogger("vanikhata").exception("Demo seed failed")
     finally:
         db.close()
 
 
 @app.get("/api/health")
 def health(db: Session = Depends(get_db)):
-    db.execute(func.count(Shop.id).select())
+    db.execute(text("SELECT 1"))
     return {"status": "ok", "database": "connected", "demo_mode": os.getenv("DEMO_MODE", "true").lower() == "true",
             "gemini_configured": bool(os.getenv("GEMINI_API_KEY"))}
 

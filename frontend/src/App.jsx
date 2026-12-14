@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity, ArrowDownLeft, ArrowUpRight, Bell, Boxes, Check, ChevronDown, CircleHelp,
   Clock3, Command, CreditCard, IndianRupee, LayoutDashboard, LogOut, Menu, Mic,
@@ -19,6 +19,7 @@ const nav = [
 function App() {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('vanikhata-user') || 'null'))
   const [page, setPage] = useState('overview')
+  const [started, setStarted] = useState(false)
   const [mobileNav, setMobileNav] = useState(false)
   const [stats, setStats] = useState(null)
   const [customers, setCustomers] = useState([])
@@ -76,7 +77,7 @@ function App() {
     setUser(value.user)
   }
 
-  if (!user) return <Login onLogin={onLogin} />
+  if (!user) return started ? <Login onLogin={onLogin} onBack={() => setStarted(false)} /> : <Landing onStart={() => setStarted(true)} />
 
   return (
     <div className="app-shell">
@@ -107,7 +108,46 @@ function App() {
   )
 }
 
-function Login({ onLogin }) {
+function Landing({ onStart }) {
+  const activity = [
+    { ini: 'RK', name: 'Ramesh Kirana', note: 'Credit added · Today', amt: '+1,200', tone: 'g' },
+    { ini: 'SG', name: 'Sita General Store', note: 'Payment received · Yesterday', amt: '−850', tone: 'o' },
+    { ini: 'MT', name: 'Mohan Traders', note: 'Due in 2 days', amt: '+2,400', tone: 'p' },
+  ]
+  return <div className="lp">
+    <header className="lp-nav">
+      <div className="lp-logo">vani<i>khata</i></div>
+      <nav><a href="#top">Why VaniKhata</a><a href="#top">How it works</a><a href="#preview">Product preview</a></nav>
+      <button className="lp-btn" onClick={onStart}>Start tracking credit <ArrowUpRight size={15} /></button>
+    </header>
+    <main className="lp-hero" id="top">
+      <section className="lp-copy">
+        <div className="lp-eyebrow"><span /> YOUR CUSTOMER CREDIT, UNDER CONTROL</div>
+        <h1>Give credit<br /><em>with clarity.</em></h1>
+        <p>A simpler way to keep track of the credit you give your customers. Speak an entry in Hindi or English, and every balance stays together in one clear ledger.</p>
+        <div className="lp-actions"><button className="lp-btn big" onClick={onStart}>Start tracking credit <ArrowUpRight size={16} /></button><a className="lp-link" href="#preview">See how it works ↓</a></div>
+        <div className="lp-trust"><span><Check size={13} /></span> Made for the everyday business of trust</div>
+      </section>
+      <section className="lp-visual" id="preview">
+        <div className="lp-float f1"><div className="lp-fic g"><CreditCard size={16} /></div><div><small>Credit recorded</small><b>Just now</b></div><Check size={14} /></div>
+        <div className="lp-card">
+          <div className="lp-card-top"><div className="lp-mini"><span>V</span> vanikhata</div><div className="lp-dots"><i /><i /><i /></div></div>
+          <div className="lp-pill">EXAMPLE</div>
+          <small className="lp-cap">LEDGER OVERVIEW</small>
+          <div className="lp-bal-label">Outstanding balance</div>
+          <div className="lp-bal">₹1,07,100 <em>↗ 4.8%</em></div>
+          <div className="lp-sub">Across 6 customers</div>
+          <div className="lp-recent"><span>Recent activity</span><a>View all ↗</a></div>
+          {activity.map(a => <div className="lp-row" key={a.name}><div className={`lp-av ${a.tone}`}>{a.ini}</div><div><b>{a.name}</b><small>{a.note}</small></div><strong>{a.amt}</strong></div>)}
+        </div>
+        <div className="lp-float f2"><div className="lp-fic o"><Sparkles size={16} /></div><div><small>A clearer picture</small><b>All in one place</b></div></div>
+        <div className="lp-note">Illustrative ledger preview · Sample data</div>
+      </section>
+    </main>
+  </div>
+}
+
+function Login({ onLogin, onBack }) {
   const [email, setEmail] = useState('owner@demo.local')
   const [password, setPassword] = useState('Demo123!')
   const [error, setError] = useState('')
@@ -121,7 +161,7 @@ function Login({ onLogin }) {
       onLogin(await api(register ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body: JSON.stringify(register ? { shop_name: shop, name, email, password } : { email, password }) }))
     } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
-  return <div className="login-page"><div className="login-decoration"><div className="login-orbit orbit-one" /><div className="login-orbit orbit-two" /><div className="login-copy"><div className="brand-mark"><Volume2 size={21} /></div><span className="eyebrow">YOUR STORE, IN SYNC</span><h1>Good business<br />starts with a<br /><em>good khata.</em></h1><p>Meet the voice-first ledger built for the rhythm of your shop.</p><div className="login-stats"><div><b>10×</b><small>faster entries</small></div><div><b>24/7</b><small>always in sync</small></div></div></div></div><div className="login-panel"><div className="login-form-wrap"><div className="mobile-brand"><div className="brand-mark"><Volume2 size={20} /></div><b>VaniKhata</b></div><span className="eyebrow">{register ? 'GET STARTED' : 'WELCOME BACK'}</span><h2>{register ? 'Create your workspace' : 'Sign in to your store'}</h2><p className="muted">{register ? 'Set up your shop ledger in a few steps.' : 'Your store is ready when you are.'}</p><form onSubmit={submit}>{register && <><label>Store name<input required value={shop} onChange={e => setShop(e.target.value)} placeholder="e.g. Sharma General Store" /></label><label>Your name<input required value={name} onChange={e => setName(e.target.value)} placeholder="Full name" /></label></>}<label>Email address<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label><label>Password<input type="password" minLength="8" required value={password} onChange={e => setPassword(e.target.value)} /></label>{error && <div className="form-error">{error}</div>}<button className="button primary wide" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'} <ArrowUpRight size={16} /></button></form>{!register && <div className="demo-hint"><Sparkles size={16} /><span><b>Demo mode</b><br />owner@demo.local / Demo123!</span></div>}<p className="switch-auth">{register ? 'Already have a workspace?' : 'New to VaniKhata?'} <button onClick={() => { setRegister(!register); setError('') }}>{register ? 'Sign in' : 'Create an account'}</button></p><div className="login-legal">Secure workspace · Your data stays yours</div></div></div></div>
+  return <div className="login-page"><div className="login-decoration"><div className="login-orbit orbit-one" /><div className="login-orbit orbit-two" /><div className="login-copy"><div className="brand-mark"><Volume2 size={21} /></div><span className="eyebrow">YOUR STORE, IN SYNC</span><h1>Good business<br />starts with a<br /><em>good khata.</em></h1><p>Meet the voice-first ledger built for the rhythm of your shop.</p><div className="login-stats"><div><b>10×</b><small>faster entries</small></div><div><b>24/7</b><small>always in sync</small></div></div></div></div><div className="login-panel"><div className="login-form-wrap">{onBack && <button type="button" className="text-button" onClick={onBack}>← Back</button>}<div className="mobile-brand"><div className="brand-mark"><Volume2 size={20} /></div><b>VaniKhata</b></div><span className="eyebrow">{register ? 'GET STARTED' : 'WELCOME BACK'}</span><h2>{register ? 'Create your workspace' : 'Sign in to your store'}</h2><p className="muted">{register ? 'Set up your shop ledger in a few steps.' : 'Your store is ready when you are.'}</p><form onSubmit={submit}>{register && <><label>Store name<input required value={shop} onChange={e => setShop(e.target.value)} placeholder="e.g. Sharma General Store" /></label><label>Your name<input required value={name} onChange={e => setName(e.target.value)} placeholder="Full name" /></label></>}<label>Email address<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label><label>Password<input type="password" minLength="8" required value={password} onChange={e => setPassword(e.target.value)} /></label>{error && <div className="form-error">{error}</div>}<button className="button primary wide" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'} <ArrowUpRight size={16} /></button></form>{!register && <div className="demo-hint"><Sparkles size={16} /><span><b>Demo mode</b><br />owner@demo.local / Demo123!</span></div>}<p className="switch-auth">{register ? 'Already have a workspace?' : 'New to VaniKhata?'} <button onClick={() => { setRegister(!register); setError('') }}>{register ? 'Sign in' : 'Create an account'}</button></p><div className="login-legal">Secure workspace · Your data stays yours</div></div></div></div>
 }
 
 function PageHeading({ eyebrow, title, text, action }) {
