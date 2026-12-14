@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity, ArrowDownLeft, ArrowUpRight, Bell, Boxes, Check, ChevronDown, CircleHelp,
   Clock3, Command, CreditCard, IndianRupee, LayoutDashboard, LogOut, Menu, Mic,
@@ -109,29 +109,41 @@ function App() {
 }
 
 function Landing({ onStart }) {
-  const features = [
-    { icon: Mic, title: 'Speak your entries', text: 'Say it in Hindi, Hinglish or English. Vani writes the ledger for you.' },
-    { icon: ShieldCheck, title: 'Owner approvals', text: 'Orders over a customer’s credit limit wait for your decision.' },
-    { icon: Boxes, title: 'Stock stays in sync', text: 'Inventory and balances update the moment a sale is saved.' },
+  const activity = [
+    { ini: 'RK', name: 'Ramesh Kirana', note: 'Credit added · Today', amt: '+1,200', tone: 'g' },
+    { ini: 'SG', name: 'Sita General Store', note: 'Payment received · Yesterday', amt: '−850', tone: 'o' },
+    { ini: 'MT', name: 'Mohan Traders', note: 'Due in 2 days', amt: '+2,400', tone: 'p' },
   ]
-  const [tilt, setTilt] = useState({ x: 0, y: 0 })
-  function onMove(e) {
-    setTilt({ x: (e.clientX / window.innerWidth - 0.5) * 2, y: (e.clientY / window.innerHeight - 0.5) * 2 })
-  }
-  const scene = { transform: `rotateX(${(-tilt.y * 12 + 8).toFixed(2)}deg) rotateY(${(tilt.x * 18 - 12).toFixed(2)}deg)` }
-  return <div className="landing" onMouseMove={onMove}>
-    <div className="landing-glow glow-a" /><div className="landing-glow glow-b" />
-    <header className="landing-nav"><div className="brand"><div className="brand-mark"><Volume2 size={20} /></div><div><b>VaniKhata</b><small>STORE INTELLIGENCE</small></div></div><button className="button ghost" onClick={onStart}>Sign in</button></header>
-    <section className="landing-hero"><span className="eyebrow">VOICE-FIRST DIGITAL KHATA</span><h1>Bolo, aur khata <em>ho gaya.</em></h1><p>The voice-powered ledger for kirana stores. Record credit sales, track dues and manage stock just by talking.</p><div className="landing-actions"><button className="button primary" onClick={onStart}>Get started <ArrowUpRight size={16} /></button></div></section>
-    <section className="scene-wrap"><div className="scene" style={scene}>
-      <div className="layer layer-base"><div className="mock-head"><i /><i /><i /></div><div className="mock-row"><span /><b /></div><div className="mock-row"><span /><b /></div><div className="mock-row"><span /><b /></div></div>
-      <div className="layer layer-mic"><Mic size={44} /></div>
-      <div className="layer layer-chip chip-1"><IndianRupee size={16} /> ₹42,000 due</div>
-      <div className="layer layer-chip chip-2"><Check size={16} /> 12 tins saved</div>
-      <div className="layer layer-chip chip-3"><ShieldCheck size={16} /> Approval ready</div>
-    </div></section>
-    <section className="landing-features">{features.map(f => <div className="landing-card tilt-card" key={f.title}><div className="stat-icon blue"><f.icon size={18} /></div><b>{f.title}</b><p>{f.text}</p></div>)}</section>
-    <footer className="landing-foot">Secure workspace · Your data stays yours</footer>
+  return <div className="lp">
+    <header className="lp-nav">
+      <div className="lp-logo">vani<i>khata</i></div>
+      <nav><a href="#top">Why VaniKhata</a><a href="#top">How it works</a><a href="#preview">Product preview</a></nav>
+      <button className="lp-btn" onClick={onStart}>Start tracking credit <ArrowUpRight size={15} /></button>
+    </header>
+    <main className="lp-hero" id="top">
+      <section className="lp-copy">
+        <div className="lp-eyebrow"><span /> YOUR CUSTOMER CREDIT, UNDER CONTROL</div>
+        <h1>Give credit<br /><em>with clarity.</em></h1>
+        <p>A simpler way to keep track of the credit you give your customers. Speak an entry in Hindi or English, and every balance stays together in one clear ledger.</p>
+        <div className="lp-actions"><button className="lp-btn big" onClick={onStart}>Start tracking credit <ArrowUpRight size={16} /></button><a className="lp-link" href="#preview">See how it works ↓</a></div>
+        <div className="lp-trust"><span><Check size={13} /></span> Made for the everyday business of trust</div>
+      </section>
+      <section className="lp-visual" id="preview">
+        <div className="lp-float f1"><div className="lp-fic g"><CreditCard size={16} /></div><div><small>Credit recorded</small><b>Just now</b></div><Check size={14} /></div>
+        <div className="lp-card">
+          <div className="lp-card-top"><div className="lp-mini"><span>V</span> vanikhata</div><div className="lp-dots"><i /><i /><i /></div></div>
+          <div className="lp-pill">EXAMPLE</div>
+          <small className="lp-cap">LEDGER OVERVIEW</small>
+          <div className="lp-bal-label">Outstanding balance</div>
+          <div className="lp-bal">₹1,07,100 <em>↗ 4.8%</em></div>
+          <div className="lp-sub">Across 6 customers</div>
+          <div className="lp-recent"><span>Recent activity</span><a>View all ↗</a></div>
+          {activity.map(a => <div className="lp-row" key={a.name}><div className={`lp-av ${a.tone}`}>{a.ini}</div><div><b>{a.name}</b><small>{a.note}</small></div><strong>{a.amt}</strong></div>)}
+        </div>
+        <div className="lp-float f2"><div className="lp-fic o"><Sparkles size={16} /></div><div><small>A clearer picture</small><b>All in one place</b></div></div>
+        <div className="lp-note">Illustrative ledger preview · Sample data</div>
+      </section>
+    </main>
   </div>
 }
 
