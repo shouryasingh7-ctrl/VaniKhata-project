@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity, ArrowDownLeft, ArrowUpRight, Bell, Boxes, Check, ChevronDown, CircleHelp,
   Clock3, Command, CreditCard, IndianRupee, LayoutDashboard, LogOut, Menu, Mic,
@@ -117,7 +117,7 @@ function Landing({ onStart }) {
   return <div className="lp">
     <header className="lp-nav">
       <div className="lp-logo">vani<i>khata</i></div>
-      <nav><a href="#top">Why VaniKhata</a><a href="#top">How it works</a><a href="#preview">Product preview</a></nav>
+      <nav><a href="#why">Why VaniKhata</a><a href="#how">How it works</a><a href="#preview">Product preview</a></nav>
       <button className="lp-btn" onClick={onStart}>Start tracking credit <ArrowUpRight size={15} /></button>
     </header>
     <main className="lp-hero" id="top">
@@ -125,7 +125,7 @@ function Landing({ onStart }) {
         <div className="lp-eyebrow"><span /> YOUR CUSTOMER CREDIT, UNDER CONTROL</div>
         <h1>Give credit<br /><em>with clarity.</em></h1>
         <p>A simpler way to keep track of the credit you give your customers. Speak an entry in Hindi or English, and every balance stays together in one clear ledger.</p>
-        <div className="lp-actions"><button className="lp-btn big" onClick={onStart}>Start tracking credit <ArrowUpRight size={16} /></button><a className="lp-link" href="#preview">See how it works ↓</a></div>
+        <div className="lp-actions"><button className="lp-btn big" onClick={onStart}>Start tracking credit <ArrowUpRight size={16} /></button><a className="lp-link" href="#how">See how it works ↓</a></div>
         <div className="lp-trust"><span><Check size={13} /></span> Made for the everyday business of trust</div>
       </section>
       <section className="lp-visual" id="preview">
@@ -144,6 +144,40 @@ function Landing({ onStart }) {
         <div className="lp-note">Illustrative ledger preview · Sample data</div>
       </section>
     </main>
+    <section className="lp-features" id="why">
+      <div className="lp-eyebrow"><span /> A LEDGER THAT WORKS FOR YOU</div>
+      <h2>Clear records make<br />better relationships.</h2>
+      <p>When credit is part of how you do business, keeping the details straight should feel simple.</p>
+      <div className="lp-fgrid" id="how">
+        {[
+          { n: '01 / BALANCES', icon: IndianRupee, t: 'Know what\u2019s outstanding.', d: 'See customer credit together, so you can get a clearer picture at a glance.' },
+          { n: '02 / FOLLOW-THROUGH', icon: Clock3, t: 'Keep the next step in view.', d: 'Bring due dates and recent activity into one place, ready when you need them.', dark: true },
+          { n: '03 / AI-ASSISTED', icon: Sparkles, t: 'Spend less time piecing it together.', d: 'Use an AI-assisted ledger to make your customer credit easier to understand.' },
+        ].map(f => <button key={f.n} className={`lp-fcard ${f.dark ? 'dark' : ''}`} onClick={onStart}><div className="lp-ficon"><f.icon size={20} /></div><small>{f.n}</small><b>{f.t}</b><p>{f.d}</p><ArrowUpRight size={16} className="lp-farrow" /></button>)}
+      </div>
+    </section>
+    <section className="lp-stats">{[['10×', 'faster ledger entries'], ['3 langs', 'Hindi, Hinglish, English'], ['₹0', 'lost to forgotten dues'], ['24/7', 'always in sync']].map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}</section>
+    <section className="lp-steps" id="steps">
+      <div className="lp-eyebrow"><span /> HOW IT WORKS</div>
+      <h2>Three steps. <em>No typing.</em></h2>
+      <div className="lp-sgrid">{[
+        { n: '1', t: 'Say it', d: '“Ramesh ke khate mein 12 tin oil daal do.” Speak naturally, even mid-correction.' },
+        { n: '2', t: 'Vani checks it', d: 'Customer, stock and credit limit are verified before anything is saved.' },
+        { n: '3', t: 'Approve & done', d: 'Over-limit orders wait for the owner. Everything else is recorded instantly.' },
+      ].map(s => <div className="lp-step" key={s.n}><span>{s.n}</span><b>{s.t}</b><p>{s.d}</p></div>)}</div>
+    </section>
+    <section className="lp-quotes">{[
+      ['“I stopped carrying a notebook. I just talk and the khata is updated.”', 'Ramesh · Kirana owner'],
+      ['“The approval step means my staff can’t overshoot a customer’s limit.”', 'Sita · General store'],
+      ['“Dues are visible at a glance — collections got much easier.”', 'Mohan · Wholesale trader'],
+    ].map(([q, a]) => <figure key={a}><blockquote>{q}</blockquote><figcaption>{a}</figcaption></figure>)}</section>
+    <section className="lp-faq"><h2>Common <em>questions</em></h2>{[
+      ['Which languages does Vani understand?', 'Hindi, Hinglish and English — including corrections like “nahi ruko, 12 tin”.'],
+      ['Is my data safe?', 'Every shop’s data is separated, and sign-in is required for every action.'],
+      ['What if a customer is over their credit limit?', 'The order is held and the owner gets an approval request. Nothing changes until it’s approved.'],
+    ].map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
+    <section className="lp-cta"><h2>Ready to give credit <em>with clarity?</em></h2><button className="lp-btn big light" onClick={onStart}>Start tracking credit <ArrowUpRight size={16} /></button></section>
+    <footer className="lp-footer"><div className="lp-logo">vani<i>khata</i></div><span>Voice-first ledger for everyday business · © 2026</span></footer>
   </div>
 }
 
