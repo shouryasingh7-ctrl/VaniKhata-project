@@ -2,7 +2,7 @@ const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 
 export async function api(path, options = {}) {
   const token = localStorage.getItem('vanikhata-token')
-  const response = await fetch(`${API_URL}/api${path}`, {
+  const response = await fetch(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
